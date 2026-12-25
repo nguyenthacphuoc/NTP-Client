@@ -2,17 +2,18 @@
 
 <img src=".github/media/RepoBanner.png" alt="Repository Banner" />
 
-# OneClient  |  OneLauncher
-The monorepo containing the code for OneLauncher, OneClient, and their core backend.
+# NTP Client
+This is a fork of [Polyfrost/OneLauncher](https://github.com/Polyfrost/OneLauncher), renamed NTP Client.
 
-OneClient is a Minecraft client featuring fully 100% open-source components, offering many packaged and pre-configured mods in one click.
+NTP Client is an open-source Minecraft launcher based on OneClient and its core backend. Original copyright and attribution notices are retained.
+
+This fork remains licensed under GPL-3.0-only; see [LICENSE](./LICENSE). The original project is [Polyfrost/OneLauncher](https://github.com/Polyfrost/OneLauncher).
 
 </div>
 
 ## Installing
 
-You can install the latest release of OneClient from our website: [https://polyfrost.org/projects/oneclient](https://polyfrost.org/projects/oneclient)
-as well as our [GitHub releases](https://github.com/Polyfrost/OneLauncher/releases/latest).
+You can install the latest release of NTP Client from [GitHub releases](https://github.com/nguyenthacphuoc/NTP-Client/releases/latest).
 
 | Windows (x86_64 & ARM64) | macOS (Intel & Apple Silicon) | Linux (x86_64)                                          |
 |--------------------------|-------------------------------|---------------------------------------------------------|
@@ -74,6 +75,12 @@ cargo run -p oneclient_app
 # Build a release binary
 cargo build -p oneclient_app --release
 ```
+
+### Local free shop
+
+The built-in catalog is [`config/shop_catalog.json`](./config/shop_catalog.json). To override it at runtime, place a catalog with the same structure in the launcher configuration folder. On Windows the release configuration folder is `%APPDATA%\nguyenthacphuoc\NTPClient`.
+
+Each item uses a unique `id`, `name`, `description`, a `category` (`cape`, `wings`, `hat`, `badge`, or `theme`), `price: 0`, `free: true`, `unlocked: true`, and an `asset` reference. Use `placeholder:vector/cape-wave` for the built-in vector-style placeholder, or a safe relative path such as `shop_assets/cape.png` to load a local PNG/JPEG/WebP beside the catalog. Remote URLs and paths that escape the configuration folder are rejected. GLTF paths can be listed for future use but currently display the vector placeholder. Paid or locked entries are rejected. Equipped item IDs are saved locally in `shop_equipped.json`.
 
 
 ### Packaging / Releasing

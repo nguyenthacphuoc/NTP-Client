@@ -15,8 +15,8 @@ const IO_TIMEOUT: Duration = Duration::from_secs(3);
 const CLAIM_ATTEMPTS: usize = 3;
 const TAKEN_BACKOFF: Duration = Duration::from_millis(100);
 const MAX_REQUEST: u64 = 1 << 20;
-const DIFFERENT_VERSION: &str = "the running OneClient is a different version, restart it";
-const BUSY: &str = "OneClient is busy running a command line task, try again once it finishes";
+const DIFFERENT_VERSION: &str = "the running NTP Client is a different version, restart it";
+const BUSY: &str = "NTP Client is busy running a command line task, try again once it finishes";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum IpcCommand {
@@ -368,9 +368,9 @@ mod imp {
     };
 
     #[cfg(not(debug_assertions))]
-    const ENDPOINT: &str = r"\\.\pipe\org.polyfrost.OneClient.ipc";
+    const ENDPOINT: &str = r"\\.\pipe\com.nguyenthacphuoc.ntpclient.ipc";
     #[cfg(debug_assertions)]
-    const ENDPOINT: &str = r"\\.\pipe\org.polyfrost.OneClient-dev.ipc";
+    const ENDPOINT: &str = r"\\.\pipe\com.nguyenthacphuoc.ntpclient-dev.ipc";
 
     pub(super) fn endpoint() -> &'static str {
         static NAME: OnceLock<String> = OnceLock::new();

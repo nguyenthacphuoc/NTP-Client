@@ -167,7 +167,7 @@ impl Default for LauncherSettings {
             animations_enabled: true,
             theme: "dark".to_string(),
             accent_color: None,
-            language: None,
+            language: Some("vi_VN".to_string()),
             view_states: BTreeMap::new(),
             seen_onboarding: false,
             skip_microsoft_java: false,

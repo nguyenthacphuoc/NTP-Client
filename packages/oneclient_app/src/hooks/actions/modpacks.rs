@@ -3,17 +3,17 @@ use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use freya::prelude::spawn_global;
+use oneclient_content::ContentError;
 use oneclient_content::modpacks::{
     BlockedFile, MODPACK_BUNDLE_NAME, ModpackInstallReport, find_blocked_downloads,
     import_blocked_files,
 };
-use oneclient_content::ContentError;
 use oneclient_content::packages::{ContentType, PackageError, ResolvedAlternative};
+use oneclient_core::LauncherError;
 use oneclient_core::busy::{
     Busy, JobSlot, claim_modpack_job, lock_modpack_job, modpack_change_block, modpack_job_cluster,
     modpack_job_idle, release_modpack_job, with_modpack_job,
 };
-use oneclient_core::LauncherError;
 use oneclient_core::clusters::{
     ExistingPack, LoaderPlan, ModpackCluster, ModpackSource, PackChoices, PreparedImport,
     PreparedModpack, create_modpack_instance, import_modpack_into_cluster,
@@ -1064,8 +1064,7 @@ impl Actions {
                     let sha1s: Vec<String> =
                         found.iter().map(|(_, file)| file.sha1.clone()).collect();
                     actions.with_engine(|app| {
-                        app.notifications
-                            .resolve_blocked_downloads(&target, &sha1s);
+                        app.notifications.resolve_blocked_downloads(&target, &sha1s);
                     });
                     crate::hooks::invalidate_cluster_queries().await;
                     None

@@ -215,11 +215,16 @@ fn select_in_file_manager(path: &std::path::Path) -> std::io::Result<()> {
 
 #[cfg(target_os = "macos")]
 fn select_in_file_manager(path: &std::path::Path) -> std::io::Result<()> {
-    let status = std::process::Command::new("open").arg("-R").arg(path).status()?;
+    let status = std::process::Command::new("open")
+        .arg("-R")
+        .arg(path)
+        .status()?;
     if status.success() {
         Ok(())
     } else {
-        Err(std::io::Error::other(format!("open -R exited with {status}")))
+        Err(std::io::Error::other(format!(
+            "open -R exited with {status}"
+        )))
     }
 }
 
@@ -339,7 +344,8 @@ pub mod tray {
     #[cfg(target_os = "macos")]
     const HELP_URL: &str = "https://discord.gg/polyfrost";
     #[cfg(target_os = "macos")]
-    const REPORT_URL: &str = "https://github.com/Polyfrost/OneLauncher/issues/new/choose";
+    const REPORT_URL: &str =
+        "https://github.com/nguyenthacphuoc/NTP-Client/issues/new/choose";
 
     #[cfg(target_os = "macos")]
     const ICON: &[u8] = include_bytes!("../icons/tray.png");
@@ -761,7 +767,9 @@ pub mod macos {
 
             let class = objc_getClass(c"WinitApplicationDelegate".as_ptr());
             if class.is_null() {
-                tracing::warn!("winit's app delegate is missing, the Dock icon won't reopen the window");
+                tracing::warn!(
+                    "winit's app delegate is missing, the Dock icon won't reopen the window"
+                );
                 return;
             }
             // Fails only if a future winit implements it itself, which is just as good

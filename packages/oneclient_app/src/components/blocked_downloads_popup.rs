@@ -244,9 +244,7 @@ fn folder_row(
                     Button::new()
                         .secondary()
                         .small()
-                        .on_press(move |_| {
-                            pick_extra_folder(target.clone(), start.clone(), extra)
-                        })
+                        .on_press(move |_| pick_extra_folder(target.clone(), start.clone(), extra))
                         .text(if has_extra {
                             t("oneclient.components.blocked_downloads.change_folder")
                         } else {
@@ -376,9 +374,11 @@ fn dialog(
                                 .color(colors::fg_secondary()),
                         ),
                 )
-                .maybe_child((!done).then(|| {
-                    folder_row(target.clone(), downloads, chosen, extra).into_element()
-                }))
+                .maybe_child(
+                    (!done).then(|| {
+                        folder_row(target.clone(), downloads, chosen, extra).into_element()
+                    }),
+                )
                 .child(file_list(blocked))
                 .child(if done {
                     let close = close.clone();
@@ -395,8 +395,7 @@ fn dialog(
                         )
                         .into_element()
                 } else {
-                    footer(target, files, browse_start, browse, close)
-                        .into_element()
+                    footer(target, files, browse_start, browse, close).into_element()
                 }),
         )
 }

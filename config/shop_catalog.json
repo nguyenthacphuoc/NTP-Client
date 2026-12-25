@@ -1,0 +1,104 @@
+{
+  "items": [
+    {
+      "id": "ntp-cape-wave",
+      "name": "Áo choàng Sóng",
+      "description": "Họa tiết sóng vector do NTP Client tạo.",
+      "category": "cape",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/cape-wave"
+    },
+    {
+      "id": "ntp-cape-sunset",
+      "name": "Áo choàng Hoàng hôn",
+      "description": "Dải màu hoàng hôn dạng vector.",
+      "category": "cape",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/cape-sunset"
+    },
+    {
+      "id": "ntp-wings-pixel",
+      "name": "Đôi cánh Pixel",
+      "description": "Đôi cánh hình học đơn giản.",
+      "category": "wings",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/wings-pixel"
+    },
+    {
+      "id": "ntp-wings-cloud",
+      "name": "Đôi cánh Mây",
+      "description": "Mẫu cánh vector nhẹ nhàng.",
+      "category": "wings",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/wings-cloud"
+    },
+    {
+      "id": "ntp-hat-star",
+      "name": "Mũ Ngôi sao",
+      "description": "Mũ hình học với điểm nhấn ngôi sao.",
+      "category": "hat",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/hat-star"
+    },
+    {
+      "id": "ntp-hat-leaf",
+      "name": "Mũ Chiếc lá",
+      "description": "Mẫu mũ vector lấy cảm hứng từ thiên nhiên.",
+      "category": "hat",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/hat-leaf"
+    },
+    {
+      "id": "ntp-badge-builder",
+      "name": "Huy hiệu Nhà sáng tạo",
+      "description": "Huy hiệu dành cho người thích xây dựng.",
+      "category": "badge",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/badge-builder"
+    },
+    {
+      "id": "ntp-badge-explorer",
+      "name": "Huy hiệu Nhà thám hiểm",
+      "description": "Huy hiệu vector cho những chuyến phiêu lưu.",
+      "category": "badge",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/badge-explorer"
+    },
+    {
+      "id": "ntp-theme-emerald",
+      "name": "Chủ đề Ngọc lục bảo",
+      "description": "Tông màu xanh cho hồ sơ NTP Client.",
+      "category": "theme",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/theme-emerald"
+    },
+    {
+      "id": "ntp-theme-sunset",
+      "name": "Chủ đề Hoàng hôn",
+      "description": "Tông màu ấm cho hồ sơ NTP Client.",
+      "category": "theme",
+      "price": 0,
+      "free": true,
+      "unlocked": true,
+      "asset": "placeholder:vector/theme-sunset"
+    }
+  ]
+}

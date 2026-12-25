@@ -77,7 +77,11 @@ pub fn subscribe() -> watch::Receiver<u64> {
 }
 
 pub fn available() -> Vec<String> {
-    AVAILABLE.read().unwrap_or_else(|e| e.into_inner()).clone()
+    let mut available = AVAILABLE.read().unwrap_or_else(|e| e.into_inner()).clone();
+    if !available.iter().any(|code| code == "vi_VN") {
+        available.insert(0, "vi_VN".to_string());
+    }
+    available
 }
 
 pub fn names(code: Option<&str>) -> (String, String) {
@@ -113,11 +117,13 @@ pub fn init(language: Option<String>) {
         *AVAILABLE.write().unwrap_or_else(|e| e.into_inner()) =
             manifest.0.files.into_keys().collect();
     }
-    select(language);
+    select(language.or_else(|| Some("vi_VN".to_string())));
 }
 
 pub fn select(language: Option<String>) {
-    let language = language.filter(|code| valid_code(code));
+    let language = language
+        .map(normalize_language_code)
+        .filter(|code| valid_code(code));
     {
         let mut wanted = WANTED.write().unwrap_or_else(|e| e.into_inner());
         if *wanted == language {
@@ -127,6 +133,14 @@ pub fn select(language: Option<String>) {
     }
     install_cached(language.as_deref());
     WAKE.notify_one();
+}
+
+fn normalize_language_code(code: String) -> String {
+    if code.eq_ignore_ascii_case("vi") || code.eq_ignore_ascii_case("vi-vn") {
+        "vi_VN".to_string()
+    } else {
+        code
+    }
 }
 
 pub fn start(client: RequestClient) {
@@ -224,9 +238,19 @@ fn notify_changed() {
 
 fn install_cached(code: Option<&str>) {
     let table = code
-        .and_then(newest_cached)
-        .and_then(|path| std::fs::read(path).ok())
-        .and_then(|bytes| parse_translations(&bytes));
+        .and_then(|code| {
+            if code == "vi_VN" {
+                Some(include_bytes!("../lang/vi_vn.json").as_slice())
+            } else {
+                None
+            }
+        })
+        .and_then(parse_translations)
+        .or_else(|| {
+            code.and_then(newest_cached)
+                .and_then(|path| std::fs::read(path).ok())
+                .and_then(|bytes| parse_translations(&bytes))
+        });
     i18n::install(table);
     notify_changed();
     sync_discord_strings();
@@ -382,5 +406,16 @@ mod tests {
         );
         assert!(!table.contains_key("oneclient.components.package_row.copies"));
         assert!(!table.contains_key("oneclient.not.a.key"));
+    }
+
+    #[test]
+    fn bundled_vietnamese_translations_and_locale_aliases_are_usable() {
+        let translations = parse_translations(include_bytes!("../lang/vi_vn.json")).unwrap();
+        assert_eq!(
+            translations.get("oneclient.shop.equip").map(String::as_str),
+            Some("TRANG BỊ")
+        );
+        assert_eq!(normalize_language_code("vi".to_string()), "vi_VN");
+        assert_eq!(normalize_language_code("vi-VN".to_string()), "vi_VN");
     }
 }

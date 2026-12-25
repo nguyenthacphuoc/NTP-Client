@@ -11,3 +11,4 @@ files:
     languages_mapping:
       locale_with_underscore:
         nb: no_NO
+        vi: vi_VN

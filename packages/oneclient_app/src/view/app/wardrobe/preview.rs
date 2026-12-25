@@ -1839,7 +1839,10 @@ mod tests {
 
     #[test]
     fn other_picks_face_front() {
-        assert!(!faces_back(Some(&Selection::Shop(1)), Some(api::CosmeticType::Hat)));
+        assert!(!faces_back(
+            Some(&Selection::Shop(1)),
+            Some(api::CosmeticType::Hat)
+        ));
         assert!(!faces_back(Some(&Selection::Skin(1)), None));
         assert!(!faces_back(Some(&Selection::Emote(1)), None));
     }

@@ -16,7 +16,8 @@ use oneclient_net::RequestError;
 
 use crate::packets::{ClientboundPacket, ServerboundPacket};
 use crate::{
-    PlusClient, PlusError, REQUEST_TIMEOUT, api, base_url, colors, party, plus_blocked, social_allowed,
+    PlusClient, PlusError, REQUEST_TIMEOUT, api, base_url, colors, party, plus_blocked,
+    social_allowed,
 };
 
 const MOJANG_JOIN_URL: &str = "https://sessionserver.mojang.com/session/minecraft/join";
@@ -104,7 +105,7 @@ pub(crate) fn build_socket_client() -> Result<reqwest::Client, reqwest::Error> {
         .http1_only()
         .tls_backend_rustls()
         .user_agent(format!(
-            "OneClient {} ({})",
+            "NTP Client {} ({})",
             env!("CARGO_PKG_VERSION"),
             env!("CARGO_PKG_HOMEPAGE")
         ));
@@ -258,14 +259,20 @@ where
                 sync_watched(websocket, &mut subscribed, &wanted).await?;
             }
             Frame::Colors(request) => {
-                websocket.send(Message::Text(pending.begin(request))).await?;
+                websocket
+                    .send(Message::Text(pending.begin(request)))
+                    .await?;
             }
             Frame::Message(Some(Message::Text(payload))) => {
                 if let Some(snapshot) = pending.answer(&payload) {
                     // Saved colors come with a subscription to oneself, which isn't wanted after
                     if snapshot && !subscribed.contains(&account_id) {
                         let players = &[account_id];
-                        send(websocket, &ServerboundPacket::UnsubscribePlayers { players }).await?;
+                        send(
+                            websocket,
+                            &ServerboundPacket::UnsubscribePlayers { players },
+                        )
+                        .await?;
                     }
                     continue;
                 }
@@ -543,14 +550,33 @@ mod tests {
 
     #[test]
     fn failures_back_off_up_to_the_cap_and_any_connection_resets_the_wait() {
-        assert_eq!(next_delay(&Outcome::Failed, RECONNECT_DELAY), RECONNECT_DELAY * 2);
-        assert_eq!(next_delay(&Outcome::Failed, MAX_RECONNECT_DELAY), MAX_RECONNECT_DELAY);
-        assert_eq!(next_delay(&Outcome::Connected, MAX_RECONNECT_DELAY), RECONNECT_DELAY);
-        assert_eq!(next_delay(&Outcome::NoAccount, MAX_RECONNECT_DELAY), RECONNECT_DELAY);
-        assert_eq!(next_delay(&Outcome::Restart, MAX_RECONNECT_DELAY), RECONNECT_DELAY);
+        assert_eq!(
+            next_delay(&Outcome::Failed, RECONNECT_DELAY),
+            RECONNECT_DELAY * 2
+        );
+        assert_eq!(
+            next_delay(&Outcome::Failed, MAX_RECONNECT_DELAY),
+            MAX_RECONNECT_DELAY
+        );
+        assert_eq!(
+            next_delay(&Outcome::Connected, MAX_RECONNECT_DELAY),
+            RECONNECT_DELAY
+        );
+        assert_eq!(
+            next_delay(&Outcome::NoAccount, MAX_RECONNECT_DELAY),
+            RECONNECT_DELAY
+        );
+        assert_eq!(
+            next_delay(&Outcome::Restart, MAX_RECONNECT_DELAY),
+            RECONNECT_DELAY
+        );
     }
 
-    fn account(kind: oneclient_auth::AccountKind, token: &str, signed_out: bool) -> MinecraftAccount {
+    fn account(
+        kind: oneclient_auth::AccountKind,
+        token: &str,
+        signed_out: bool,
+    ) -> MinecraftAccount {
         MinecraftAccount {
             id: Uuid::from_u128(1),
             username: "player".to_string(),
@@ -785,7 +811,10 @@ mod tests {
         .expect("the lobby should hear the packet");
 
         assert_eq!(received, party_id);
-        assert!(bus.try_recv().is_err(), "party traffic stays off the chat bus");
+        assert!(
+            bus.try_recv().is_err(),
+            "party traffic stays off the chat bus"
+        );
     }
 
     #[tokio::test]
@@ -864,7 +893,10 @@ mod tests {
         pumping.abort();
         let _ = pumping.await;
         assert!(bus.try_recv().is_err(), "colors stay off the chat bus");
-        assert!(matches!(colors::saved(account).await, Err(PlusError::NotConnected)));
+        assert!(matches!(
+            colors::saved(account).await,
+            Err(PlusError::NotConnected)
+        ));
     }
 
     #[test]
@@ -878,7 +910,10 @@ mod tests {
         headers.insert(RETRY_AFTER, "86400".parse().unwrap());
         assert_eq!(login_pause(&headers), MAX_LOGIN_PAUSE);
 
-        headers.insert(RETRY_AFTER, "Wed, 21 Oct 2015 07:28:00 GMT".parse().unwrap());
+        headers.insert(
+            RETRY_AFTER,
+            "Wed, 21 Oct 2015 07:28:00 GMT".parse().unwrap(),
+        );
         assert_eq!(login_pause(&headers), DEFAULT_LOGIN_PAUSE);
     }
 

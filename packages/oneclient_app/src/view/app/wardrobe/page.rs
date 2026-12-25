@@ -943,36 +943,7 @@ pub struct Wardrobe;
 
 impl Component for Wardrobe {
     fn render(&self) -> impl IntoElement {
-        let current = use_current_account();
-        let account = try_default_account(&current);
-
-        let can_add_skin = query_is_loading(&current)
-            || account
-                .as_ref()
-                .is_some_and(|account| account.is_microsoft());
-        let skin_dropped = dropped_skin().read().is_some();
-        use_side_effect_with_deps(
-            &(can_add_skin, skin_dropped),
-            move |&(can_add_skin, skin_dropped)| {
-                if skin_dropped && !can_add_skin {
-                    dropped_skin().set(None);
-                }
-            },
-        );
-
-        let body = match account {
-            Some(account) if account.is_microsoft() => WardrobeBody {
-                account: account.id,
-            }
-            .into_element(),
-            Some(_) => centered_note(t("oneclient.wardrobe.account.not_microsoft")),
-            None if query_is_loading(&current) => {
-                centered_spinner(t("oneclient.wardrobe.account.loading"))
-            }
-            None => centered_note(t("oneclient.wardrobe.account.signed_out")),
-        };
-
-        rect().width(Size::fill()).height(Size::fill()).child(body)
+        super::local_shop::LocalShop.into_element()
     }
 }
 

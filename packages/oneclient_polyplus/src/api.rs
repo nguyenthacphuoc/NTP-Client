@@ -17,7 +17,6 @@ use crate::{PlusError, REQUEST_TIMEOUT, base_url, plus_blocked};
 pub(crate) const TOKEN_LIFETIME: Duration = Duration::from_secs(100 * 60);
 const TOKEN_EXPIRY: Duration = Duration::from_secs(115 * 60);
 const HANDOFF_TIMEOUT: Duration = Duration::from_secs(5);
-const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(120);
 
 static CLIENT: LazyLock<Result<reqwest::Client, String>> =
     LazyLock::new(|| build_socket_client().map_err(|err| err.to_string()));
@@ -286,7 +285,11 @@ pub(crate) async fn token_for(
     let token = match renewable {
         Some(token) => match refresh(client()?, &token).await {
             Ok(token) => token,
-            Err(err) if err.status().is_some_and(|status| (400..500).contains(&status)) => {
+            Err(err)
+                if err
+                    .status()
+                    .is_some_and(|status| (400..500).contains(&status)) =>
+            {
                 login(client()?, account).await?
             }
             Err(err) => return Err(err),
@@ -380,107 +383,76 @@ pub(crate) async fn json_authorized<T: DeserializeOwned>(
         .await?)
 }
 
-pub async fn fetch_player(account: &MinecraftAccount) -> Result<PlayerCosmetics, PlusError> {
-    json_authorized(account, Method::GET, "/cosmetics/player", None).await
+pub async fn fetch_player(_account: &MinecraftAccount) -> Result<PlayerCosmetics, PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
 pub async fn set_equipped(
-    account: &MinecraftAccount,
-    changes: &HashMap<BodySlot, Option<i32>>,
+    _account: &MinecraftAccount,
+    _changes: &HashMap<BodySlot, Option<i32>>,
 ) -> Result<(), PlusError> {
-    let body = serde_json::json!({ "equipped": changes });
-    send_authorized(account, Method::PUT, "/cosmetics/player", Some(&body)).await?;
-    Ok(())
+    Err(PlusError::StoreDisabled)
 }
 
-pub async fn list_outfits(account: &MinecraftAccount) -> Result<OutfitList, PlusError> {
-    json_authorized(account, Method::GET, "/outfits", None).await
+pub async fn list_outfits(_account: &MinecraftAccount) -> Result<OutfitList, PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
 pub async fn create_outfit(
-    account: &MinecraftAccount,
-    skin_id: Option<i32>,
-    mojang_cape_id: Option<&str>,
-    particle_color: Option<i32>,
+    _account: &MinecraftAccount,
+    _skin_id: Option<i32>,
+    _mojang_cape_id: Option<&str>,
+    _particle_color: Option<i32>,
 ) -> Result<OutfitInfo, PlusError> {
-    let body = serde_json::json!({
-        "skin_id": skin_id,
-        "mojang_cape_id": mojang_cape_id,
-        "particle_color": particle_color,
-    });
-    json_authorized(account, Method::POST, "/outfits", Some(&body)).await
+    Err(PlusError::StoreDisabled)
 }
 
 pub async fn update_outfit(
-    account: &MinecraftAccount,
-    id: i32,
-    changes: &OutfitUpdate,
+    _account: &MinecraftAccount,
+    _id: i32,
+    _changes: &OutfitUpdate,
 ) -> Result<OutfitInfo, PlusError> {
-    let body = serde_json::json!(changes);
-    json_authorized(
-        account,
-        Method::PATCH,
-        &format!("/outfits/{id}"),
-        Some(&body),
-    )
-    .await
+    Err(PlusError::StoreDisabled)
 }
 
-pub async fn delete_outfit(account: &MinecraftAccount, id: i32) -> Result<(), PlusError> {
-    send_authorized(account, Method::DELETE, &format!("/outfits/{id}"), None).await?;
-    Ok(())
+pub async fn delete_outfit(_account: &MinecraftAccount, _id: i32) -> Result<(), PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
-pub async fn apply_outfit(account: &MinecraftAccount, id: i32) -> Result<AppliedOutfit, PlusError> {
-    json_authorized(account, Method::POST, &format!("/outfits/{id}/apply"), None).await
+pub async fn apply_outfit(
+    _account: &MinecraftAccount,
+    _id: i32,
+) -> Result<AppliedOutfit, PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
-pub async fn list_skins(account: &MinecraftAccount) -> Result<SkinList, PlusError> {
-    json_authorized(account, Method::GET, "/skins", None).await
+pub async fn list_skins(_account: &MinecraftAccount) -> Result<SkinList, PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
 pub async fn add_skin(
-    account: &MinecraftAccount,
-    texture_hash: &str,
-    model: SkinModel,
-    name: Option<&str>,
+    _account: &MinecraftAccount,
+    _texture_hash: &str,
+    _model: SkinModel,
+    _name: Option<&str>,
 ) -> Result<SkinInfo, PlusError> {
-    let body = serde_json::json!({
-        "texture_hash": texture_hash,
-        "model": model,
-        "name": name,
-    });
-    json_authorized(account, Method::POST, "/skins", Some(&body)).await
+    Err(PlusError::StoreDisabled)
 }
 
 pub async fn update_skin(
-    account: &MinecraftAccount,
-    id: i32,
-    changes: &serde_json::Value,
+    _account: &MinecraftAccount,
+    _id: i32,
+    _changes: &serde_json::Value,
 ) -> Result<SkinInfo, PlusError> {
-    json_authorized(
-        account,
-        Method::PATCH,
-        &format!("/skins/{id}"),
-        Some(changes),
-    )
-    .await
+    Err(PlusError::StoreDisabled)
 }
 
-pub async fn delete_skin(account: &MinecraftAccount, id: i32) -> Result<(), PlusError> {
-    send_authorized(account, Method::DELETE, &format!("/skins/{id}"), None).await?;
-    Ok(())
+pub async fn delete_skin(_account: &MinecraftAccount, _id: i32) -> Result<(), PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
-pub async fn download(url: &str) -> Result<Bytes, PlusError> {
-    let response = client()?.get(url).timeout(DOWNLOAD_TIMEOUT).send().await?;
-    if !response.status().is_success() {
-        return Err(PlusError::Api {
-            status: response.status().as_u16(),
-            body: String::new(),
-        });
-    }
-    Ok(response.bytes().await?)
+pub async fn download(_url: &str) -> Result<Bytes, PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
 pub async fn cape_texture(url: &str, cape: bool) -> Result<(Bytes, Option<Bytes>), PlusError> {
@@ -890,59 +862,31 @@ async fn get_public<T: DeserializeOwned>(
 }
 
 pub async fn search_store(
-    sort: StoreSort,
-    kind: Option<CosmeticType>,
-    per_page: u32,
+    _sort: StoreSort,
+    _kind: Option<CosmeticType>,
+    _per_page: u32,
 ) -> Result<Vec<StoreItem>, PlusError> {
-    let mut query = vec![
-        ("page", "1".to_string()),
-        ("nb", per_page.clamp(1, 100).to_string()),
-        ("sort", sort.as_str().to_string()),
-    ];
-    if let Some(kind) = kind
-        && let Ok(serde_json::Value::String(name)) = serde_json::to_value(kind)
-    {
-        query.push(("types", name));
-    }
-    Ok(get_public::<StoreSearch>("/cosmetics/search", &query)
-        .await?
-        .results)
+    Ok(Vec::new())
 }
 
 /// Best store matches for `text` while typing, up to 5
-pub async fn suggest_store(text: &str) -> Result<Vec<StoreSuggestion>, PlusError> {
-    Ok(
-        get_public::<SuggestResponse>("/cosmetics/suggest", &[("text", text.to_string())])
-            .await?
-            .cosmetics,
-    )
+pub async fn suggest_store(_text: &str) -> Result<Vec<StoreSuggestion>, PlusError> {
+    Ok(Vec::new())
 }
 
-pub async fn search_bundles(per_page: u32) -> Result<Vec<BundleInfo>, PlusError> {
-    let query = [("nb", per_page.clamp(1, 100).to_string())];
-    Ok(get_public::<BundleSearch>("/bundles/search", &query)
-        .await?
-        .bundles)
+pub async fn search_bundles(_per_page: u32) -> Result<Vec<BundleInfo>, PlusError> {
+    Ok(Vec::new())
 }
 
-pub async fn store_product_id(id: i32) -> Result<Option<String>, PlusError> {
-    Ok(
-        get_public::<StoreView>(&format!("/cosmetics/view/{id}"), &[])
-            .await?
-            .store_product_id
-            .filter(|product| !product.trim().is_empty()),
-    )
+pub async fn store_product_id(_id: i32) -> Result<Option<String>, PlusError> {
+    Ok(None)
 }
 
 pub async fn create_checkout(
-    account: &MinecraftAccount,
-    products: &[String],
+    _account: &MinecraftAccount,
+    _products: &[String],
 ) -> Result<Checkout, PlusError> {
-    let body = serde_json::json!({
-        "player": account.id.hyphenated().to_string(),
-        "products": products,
-    });
-    json_authorized(account, Method::POST, "/v1/checkout/create", Some(&body)).await
+    Err(PlusError::StoreDisabled)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -966,20 +910,14 @@ pub enum Granted {
 }
 
 pub async fn redeem_gift_code(
-    account: &MinecraftAccount,
-    code: &str,
+    _account: &MinecraftAccount,
+    _code: &str,
 ) -> Result<Vec<Granted>, PlusError> {
-    let body = serde_json::json!({ "code": code });
-    json_authorized(account, Method::POST, "/v1/gift-codes/redeem", Some(&body)).await
+    Err(PlusError::StoreDisabled)
 }
 
-pub async fn transactions(account: &MinecraftAccount) -> Result<Vec<Transaction>, PlusError> {
-    let mut list =
-        json_authorized::<Transactions>(account, Method::GET, "/transactions/player", None)
-            .await?
-            .transactions;
-    list.sort_by_key(|entry| std::cmp::Reverse(entry.id));
-    Ok(list)
+pub async fn transactions(_account: &MinecraftAccount) -> Result<Vec<Transaction>, PlusError> {
+    Ok(Vec::new())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -993,11 +931,8 @@ const LEGACY_CAPE_TEXTURE_WIDTH: f32 = 22.;
 const MAX_STRIPES: usize = 3;
 const MIN_STRIPE_SHARE: f32 = 0.08;
 
-pub async fn swatch_art(url: &str, cape: bool) -> Result<SwatchArt, PlusError> {
-    let (bytes, glow) = cape_texture(url, cape).await?;
-    tokio::task::spawn_blocking(move || build_swatch(&bytes, glow.as_deref(), cape))
-        .await
-        .map_err(|err| PlusError::Asset(err.to_string()))?
+pub async fn swatch_art(_url: &str, _cape: bool) -> Result<SwatchArt, PlusError> {
+    Err(PlusError::StoreDisabled)
 }
 
 pub fn build_swatch(bytes: &[u8], glow: Option<&[u8]>, cape: bool) -> Result<SwatchArt, PlusError> {
@@ -1075,6 +1010,22 @@ pub fn texture_hash(url: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn paid_cosmetics_and_store_asset_requests_are_disabled() {
+        assert!(
+            search_store(StoreSort::Popularity, None, 20)
+                .await
+                .unwrap()
+                .is_empty()
+        );
+        assert!(suggest_store("cape").await.unwrap().is_empty());
+        assert!(search_bundles(20).await.unwrap().is_empty());
+        assert!(matches!(
+            download("https://example.com/paid-asset.zip").await,
+            Err(PlusError::StoreDisabled)
+        ));
+    }
 
     #[test]
     fn parses_player_cosmetics() {

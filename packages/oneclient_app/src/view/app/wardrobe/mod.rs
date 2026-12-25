@@ -1,3 +1,4 @@
+mod local_shop;
 mod page;
 mod parts;
 mod preview;

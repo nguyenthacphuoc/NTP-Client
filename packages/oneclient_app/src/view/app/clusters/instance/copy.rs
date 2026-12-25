@@ -190,7 +190,9 @@ fn screening_note(picks: &Picks) -> String {
             ([], true) => {
                 t("oneclient.clusters.instance.copy.note.import_review.none_modpack").to_string()
             }
-            ([], false) => t("oneclient.clusters.instance.copy.note.import_review.none").to_string(),
+            ([], false) => {
+                t("oneclient.clusters.instance.copy.note.import_review.none").to_string()
+            }
             (parts, true) => tf(
                 "oneclient.clusters.instance.copy.note.import_review.parts_modpack",
                 &[&parts.join(", ")],
@@ -206,7 +208,7 @@ fn screening_note(picks: &Picks) -> String {
 pub fn step_value(wizard: Wizard, picks: &Picks, step: Step) -> String {
     match step {
         Step::Type => match picks.choice {
-            TypeChoice::OneClient => "OneClient".to_string(),
+            TypeChoice::OneClient => "NTP Client".to_string(),
             TypeChoice::Scratch => t("oneclient.clusters.instance.copy.value.scratch").to_string(),
             TypeChoice::Modpack => t("oneclient.clusters.instance.copy.value.modpack").to_string(),
             TypeChoice::Import => t("oneclient.clusters.instance.copy.value.import").to_string(),
@@ -288,12 +290,10 @@ fn review_parts(picks: &Picks) -> Vec<String> {
 
 pub fn is_ready(picks: &Picks) -> bool {
     match picks.step {
-        Step::Bundles if picks.improving => {
-            picks
-                .improve_targets
-                .as_ref()
-                .is_some_and(|targets| targets.is_empty() || picks.bundles.loaded)
-        }
+        Step::Bundles if picks.improving => picks
+            .improve_targets
+            .as_ref()
+            .is_some_and(|targets| targets.is_empty() || picks.bundles.loaded),
         Step::Type | Step::Folder | Step::Bundles | Step::Modpack => true,
         Step::Loader => picks.loader.chosen.is_some_and(|loader| picks.fits(loader)),
         Step::Version => {
