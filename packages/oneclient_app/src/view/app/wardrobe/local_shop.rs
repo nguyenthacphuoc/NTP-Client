@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+﻿use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use freya::prelude::*;
@@ -98,7 +98,7 @@ impl Component for LocalShop {
             .vertical()
             .width(Size::fill())
             .height(Size::fill())
-            .padding(Gaps::all(24.))
+            .padding(Gaps::new_all(24.))
             .spacing(16.)
             .child(
                 rect()
@@ -178,7 +178,7 @@ fn item_card(
         .content(Content::Flex)
         .cross_align(Alignment::Center)
         .spacing(16.)
-        .padding(Gaps::all(16.))
+        .padding(Gaps::new_all(16.))
         .corner_radius(rounded(14.))
         .background(colors::page_elevated())
         .child(
