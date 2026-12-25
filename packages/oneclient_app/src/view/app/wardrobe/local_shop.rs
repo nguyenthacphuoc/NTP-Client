@@ -1,4 +1,4 @@
-﻿use std::collections::BTreeMap;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use freya::prelude::*;
@@ -140,7 +140,7 @@ impl Component for LocalShop {
 fn item_card(
     item: &ShopItem,
     state_snapshot: &ShopPageState,
-    state: State<ShopPageState>,
+    mut state: State<ShopPageState>,
 ) -> Element {
     let equipped = state_snapshot.equipped.get(&item.category) == Some(&item.id);
     let category = item.category;
